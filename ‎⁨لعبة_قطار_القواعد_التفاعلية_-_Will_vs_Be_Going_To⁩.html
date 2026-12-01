@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will vs. Be Going To - Roller Coaster Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .coaster-shadow {
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.25), 0 8px 10px -6px rgba(59, 130, 246, 0.25);
+        }
+        .btn-bounce {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .btn-bounce:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .btn-bounce:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            70% { transform: scale(1.3); opacity: 0; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .station-active-ring {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #f472b6; border-radius: 9999px; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-2 sm:p-4 md:p-6">
+
+    <!-- Header Banner -->
+    <header class="w-full max-w-6xl bg-white/90 backdrop-blur-md rounded-3xl p-3 sm:p-4 mb-4 coaster-shadow border-4 border-amber-300 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-pink-500 to-amber-400 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-md">
+                🎢
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
+                    <span class="text-blue-700">WILL</span>
+                    <span class="text-slate-700 text-lg sm:text-xl mx-1">vs.</span>
+                    <span class="text-pink-600">BE GOING TO</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600 font-bold">Grade 7 ESL • Amusement Park Grammar Ride</p>
+            </div>
+        </div>
+
+        <!-- Stats & Controls -->
+        <div class="flex items-center gap-2 sm:gap-4">
+            <button id="rulesBtn" class="btn-bounce bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-400 px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                <span>💡</span> Grammar Tips
+            </button>
+            <div class="bg-blue-50 border-2 border-blue-300 px-3 py-1.5 rounded-2xl flex items-center gap-2">
+                <span class="text-blue-600 font-extrabold text-xs sm:text-sm">STAGE:</span>
+                <span id="stageCounter" class="bg-blue-600 text-white font-bold px-2.5 py-0.5 rounded-xl text-xs sm:text-sm">1 / 10</span>
+            </div>
+            <div class="bg-pink-50 border-2 border-pink-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+                <span class="text-lg">⭐</span>
+                <span id="scoreDisplay" class="text-pink-600 font-extrabold text-sm sm:text-base">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch flex-grow">
+
+        <!-- Left Column: Interactive Roller Coaster Map (Inspired by Image 2) -->
+        <section class="lg:col-span-6 bg-white rounded-3xl p-2 sm:p-3 coaster-shadow border-4 border-sky-300 relative overflow-hidden flex flex-col justify-center items-center min-h-[430px] sm:min-h-[540px]">
+            <div class="w-full h-full relative flex items-center justify-center">
+                <!-- Cute SVG Roller Coaster Track Matching Image 2 -->
+                <svg id="coasterSvg" viewBox="0 0 600 780" class="w-full h-auto max-h-[600px] drop-shadow-sm" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f0f9ff"/>
+                            <stop offset="100%" stop-color="#ffffff"/>
+                        </linearGradient>
+                        <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#94a3b8" flood-opacity="0.25"/>
+                        </filter>
+                    </defs>
+
+                    <!-- Background Frame -->
+                    <rect x="6" y="6" width="588" height="768" rx="28" fill="url(#skyGrad)" stroke="#fcd34d" stroke-width="6"/>
+
+                    <!-- Cute Sun Top Left -->
+                    <g transform="translate(70, 68)" class="animate-float">
+                        <circle cx="0" cy="0" r="32" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+                        <!-- Sun Rays -->
+                        <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+                            <line x1="0" y1="-44" x2="0" y2="-38"/><line x1="0" y1="38" x2="0" y2="44"/>
+                            <line x1="-44" y1="0" x2="-38" y2="0"/><line x1="38" y1="0" x2="44" y2="0"/>
+                            <line x1="-31" y1="-31" x2="-27" y2="-27"/><line x1="27" y1="27" x2="31" y2="31"/>
+                            <line x1="-31" y1="31" x2="-27" y2="27"/><line x1="27" y1="-27" x2="31" y2="-31"/>
+                        </g>
+                        <!-- Cute Face -->
+                        <circle cx="-10" cy="-3" r="3" fill="#78350f"/>
+                        <circle cx="10" cy="-3" r="3" fill="#78350f"/>
+                        <path d="M -5 5 Q 0 11 5 5" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="-16" cy="3" r="4" fill="#fca5a5" opacity="0.7"/>
+                        <circle cx="16" cy="3" r="4" fill="#fca5a5" opacity="0.7"/>
+                    </g>
+
+                    <!-- Cute Cloud Top Right -->
+                    <g transform="translate(485, 68)">
+                        <path d="M -35 15 A 20 20 0 0 1 -25 -22 A 26 26 0 0 1 22 -22 A 20 20 0 0 1 35 15 Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="3"/>
+                        <circle cx="-10" cy="-2" r="2.5" fill="#1e3a8a"/>
+                        <circle cx="10" cy="-2" r="2.5" fill="#1e3a8a"/>
+                        <path d="M -4 4 Q 0 9 4 4" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Decorative Stars -->
+                    <polygon points="195,25 199,34 209,35 202,42 204,51 195,46 186,51 188,42 181,35 191,34" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/>
+                    <polygon points="365,32 369,41 379,42 372,49 374,58 365,53 356,58 358,49 351,42 361,41" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+                    <polygon points="415,105 418,112 426,113 420,118 422,126 415,122 408,126 410,118 404,113 412,112" fill="#ddd6fe" stroke="#a78bfa" stroke-width="1.5"/>
+
+                    <!-- Purple Support Pillars (Roller Coaster Structure) -->
+                    <g stroke="#c4b5fd" stroke-width="5" opacity="0.75">
+                        <!-- Vertical beams -->
+                        <line x1="95" y1="220" x2="95" y2="550"/>
+                        <line x1="185" y1="230" x2="185" y2="620"/>
+                        <line x1="265" y1="115" x2="265" y2="680"/>
+                        <line x1="335" y1="115" x2="335" y2="680"/>
+                        <line x1="425" y1="210" x2="425" y2="620"/>
+                        <!-- Cross braces -->
+                        <line x1="265" y1="150" x2="335" y2="200"/>
+                        <line x1="335" y1="200" x2="265" y2="250"/>
+                        <line x1="265" y1="250" x2="335" y2="300"/>
+                        <line x1="265" y1="450" x2="335" y2="500"/>
+                        <line x1="335" y1="500" x2="265" y2="550"/>
+                        <line x1="185" y1="300" x2="265" y2="350"/>
+                        <line x1="335" y1="280" x2="425" y2="330"/>
+                    </g>
+
+                    <!-- Cute Bushes -->
+                    <g fill="#86efac" stroke="#4ade80" stroke-width="2.5">
+                        <path d="M 215 280 Q 225 255 250 265 Q 270 245 295 260 Z"/>
+                        <path d="M 335 445 Q 355 415 385 430 Q 405 420 415 445 Z"/>
+                        <path d="M 185 725 Q 195 695 225 705 Q 245 695 260 725 Z"/>
+                    </g>
+
+                    <!-- Amusement Park Attractions (Matching Image 2) -->
+                    <!-- 1. Carousel (Right) -->
+                    <g transform="translate(515, 255)">
+                        <rect x="-48" y="45" width="96" height="16" rx="8" fill="#f9a8d4" stroke="#db2777" stroke-width="2.5"/>
+                        <rect x="-38" y="0" width="76" height="45" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                        <line x1="-22" y1="0" x2="-22" y2="45" stroke="#f59e0b" stroke-width="3"/>
+                        <line x1="0" y1="0" x2="0" y2="45" stroke="#f59e0b" stroke-width="3"/>
+                        <line x1="22" y1="0" x2="22" y2="45" stroke="#f59e0b" stroke-width="3"/>
+                        <!-- Roof -->
+                        <polygon points="0,-55 -55,0 55,0" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+                        <polygon points="0,-55 -25,0 0,0" fill="#ffffff"/>
+                        <polygon points="0,-55 25,0 0,0" fill="#ffffff"/>
+                        <!-- Cute face on roof -->
+                        <circle cx="-10" cy="-14" r="2.5" fill="#831843"/>
+                        <circle cx="10" cy="-14" r="2.5" fill="#831843"/>
+                        <path d="M -4 -9 Q 0 -4 4 -9" fill="none" stroke="#831843" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Flag -->
+                        <line x1="0" y1="-55" x2="0" y2="-72" stroke="#db2777" stroke-width="2.5"/>
+                        <polygon points="0,-72 18,-66 0,-60" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- 2. Ticket Booth (Left) -->
+                    <g transform="translate(65, 455)">
+                        <rect x="-35" y="-10" width="70" height="55" rx="8" fill="#fbcfe8" stroke="#ec4899" stroke-width="2.5"/>
+                        <rect x="-22" y="2" width="44" height="24" rx="6" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+                        <circle cx="-9" cy="13" r="2.5" fill="#78350f"/>
+                        <circle cx="9" cy="13" r="2.5" fill="#78350f"/>
+                        <path d="M -4 18 Q 0 22 4 18" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M -42 -10 L 42 -10 L 32 -32 L -32 -32 Z" fill="#60a5fa" stroke="#2563eb" stroke-width="2.5"/>
+                        <line x1="0" y1="-32" x2="0" y2="-48" stroke="#2563eb" stroke-width="2.5"/>
+                        <polygon points="0,-48 16,-43 0,-38" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- 3. Ferris Wheel (Bottom Left) -->
+                    <g transform="translate(95, 650)">
+                        <line x1="0" y1="0" x2="-35" y2="75" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="0" y1="0" x2="35" y2="75" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="0" cy="0" r="55" fill="none" stroke="#f472b6" stroke-width="4"/>
+                        <circle cx="0" cy="0" r="38" fill="none" stroke="#fbcfe8" stroke-width="3"/>
+                        <!-- Center Star -->
+                        <polygon points="0,-22 6,-7 22,-7 9,3 14,18 0,9 -14,18 -9,3 -22,-7 -6,-7" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+                        <circle cx="-5" cy="-2" r="2" fill="#78350f"/>
+                        <circle cx="5" cy="-2" r="2" fill="#78350f"/>
+                        <path d="M -3 3 Q 0 6 3 3" fill="none" stroke="#78350f" stroke-width="1.8"/>
+                        <!-- Cabins -->
+                        <rect x="-10" y="-65" width="20" height="16" rx="5" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/>
+                        <rect x="42" y="-12" width="20" height="16" rx="5" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+                        <rect x="-62" y="-12" width="20" height="16" rx="5" fill="#c4b5fd" stroke="#7c3aed" stroke-width="2"/>
+                        <rect x="30" y="38" width="20" height="16" rx="5" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                        <rect x="-50" y="38" width="20" height="16" rx="5" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                    </g>
+
+                    <!-- 4. Castle / Finish Gate (Bottom Right) -->
+                    <g transform="translate(505, 665)">
+                        <rect x="-55" y="-35" width="110" height="95" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+                        <polygon points="-62,-35 0,-75 62,-35" fill="#93c5fd" stroke="#2563eb" stroke-width="2.5"/>
+                        <polygon points="-45,-35 0,-65 45,-35" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/>
+                        <!-- Cute Face on Castle -->
+                        <circle cx="-12" cy="-20" r="3" fill="#78350f"/>
+                        <circle cx="12" cy="-20" r="3" fill="#78350f"/>
+                        <path d="M -5 -13 Q 0 -8 5 -13" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+                        <!-- Tunnel Arch -->
+                        <path d="M -32 60 L -32 15 A 32 32 0 0 1 32 15 L 32 60 Z" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+                        <path d="M -22 60 L -22 20 A 22 22 0 0 1 22 20 L 22 60 Z" fill="#6b21a8" opacity="0.7"/>
+                        <!-- Flag -->
+                        <line x1="0" y1="-75" x2="0" y2="-95" stroke="#db2777" stroke-width="2.5"/>
+                        <polygon points="0,-95 20,-88 0,-81" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- THE ROLLER COASTER TRACK (Winding Path matching Image 2) -->
+                    <!-- Outer Track Border -->
+                    <path id="trackOuter"
+                          d="M 85,205 C 140,260 205,250 230,165 C 255,80 315,80 345,160 C 370,225 445,215 445,295 C 445,355 515,355 515,415 C 515,475 405,465 365,515 C 315,575 235,485 255,415 C 270,365 330,385 315,445 C 295,525 140,595 110,535 C 85,485 185,475 185,415 C 185,355 95,365 105,315 C 115,275 225,315 285,265 C 345,215 415,315 465,375 C 515,435 455,535 375,565 C 295,595 215,575 215,635 C 215,695 335,725 445,725"
+                          fill="none" stroke="#a855f7" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" filter="url(#softShadow)"/>
+
+                    <!-- Inner White Track -->
+                    <path id="coasterTrack"
+                          d="M 85,205 C 140,260 205,250 230,165 C 255,80 315,80 345,160 C 370,225 445,215 445,295 C 445,355 515,355 515,415 C 515,475 405,465 365,515 C 315,575 235,485 255,415 C 270,365 330,385 315,445 C 295,525 140,595 110,535 C 85,485 185,475 185,415 C 185,355 95,365 105,315 C 115,275 225,315 285,265 C 345,215 415,315 465,375 C 515,435 455,535 375,565 C 295,595 215,575 215,635 C 215,695 335,725 445,725"
+                          fill="none" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Pink Dashed Center Line -->
+                    <path id="trackDashes"
+                          d="M 85,205 C 140,260 205,250 230,165 C 255,80 315,80 345,160 C 370,225 445,215 445,295 C 445,355 515,355 515,415 C 515,475 405,465 365,515 C 315,575 235,485 255,415 C 270,365 330,385 315,445 C 295,525 140,595 110,535 C 85,485 185,475 185,415 C 185,355 95,365 105,315 C 115,275 225,315 285,265 C 345,215 415,315 465,375 C 515,435 455,535 375,565 C 295,595 215,575 215,635 C 215,695 335,725 445,725"
+                          fill="none" stroke="#f472b6" stroke-width="3.5" stroke-dasharray="10,10" stroke-linecap="round"/>
+
+                    <!-- START Badge (INICIO / START) -->
+                    <g transform="translate(22, 232) rotate(12)">
+                        <path d="M 0,0 L 42,0 L 42,-8 L 58,8 L 42,24 L 42,16 L 0,16 Z" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+                        <text x="23" y="12" fill="white" font-size="11" font-weight="bold" text-anchor="middle" font-family="Fredoka">START</text>
+                    </g>
+
+                    <!-- FINISH Badge (META / FINISH) -->
+                    <g transform="translate(405, 712)">
+                        <path d="M 0,0 L 45,0 L 45,-8 L 62,10 L 45,28 L 45,20 L 0,20 Z" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+                        <text x="24" y="14" fill="white" font-size="11" font-weight="bold" text-anchor="middle" font-family="Fredoka">FINISH</text>
+                    </g>
+
+                    <!-- Group for 10 Stage Nodes (Populated dynamically via JS along the SVG path) -->
+                    <g id="stageNodesLayer"></g>
+
+                    <!-- Cute Pink Roller Coaster Car with 2 Kids (Moves along the track!) -->
+                    <g id="coasterCar" transform="translate(85, 205)">
+                        <!-- Kid 1 (Boy) -->
+                        <g transform="translate(-14, -26)">
+                            <rect x="-8" y="4" width="16" height="14" rx="5" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="0" cy="-4" r="11" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>
+                            <!-- Brown Hair -->
+                            <path d="M -11 -6 Q -8 -18 0 -16 Q 8 -18 11 -6 Q 6 -11 0 -9 Q -6 -11 -11 -6 Z" fill="#78350f"/>
+                            <circle cx="-4" cy="-4" r="1.5" fill="#451a03"/>
+                            <circle cx="4" cy="-4" r="1.5" fill="#451a03"/>
+                            <path d="M -3 0 Q 0 4 3 0" fill="none" stroke="#451a03" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Kid 2 (Girl with Pink Bow) -->
+                        <g transform="translate(12, -26)">
+                            <rect x="-8" y="4" width="16" height="14" rx="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+                            <circle cx="0" cy="-4" r="11" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>
+                            <!-- Hair & Bow -->
+                            <path d="M -12 -2 Q -12 -17 0 -16 Q 12 -17 12 -2 L 10 6 L -10 6 Z" fill="#5c2d16"/>
+                            <circle cx="0" cy="-4" r="9.5" fill="#fed7aa"/>
+                            <polygon points="4,-15 12,-19 10,-11" fill="#ec4899"/>
+                            <polygon points="4,-15 -2,-19 0,-11" fill="#ec4899"/>
+                            <circle cx="-3.5" cy="-4" r="1.5" fill="#451a03"/>
+                            <circle cx="3.5" cy="-4" r="1.5" fill="#451a03"/>
+                            <path d="M -2.5 0 Q 0 4 2.5 0" fill="none" stroke="#451a03" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Cute Pink Cart Body -->
+                        <path d="M -30,-12 L 26,-12 C 34,-12 38,-2 36,8 L -28,12 C -34,12 -36,0 -30,-12 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/>
+                        <!-- Yellow Bottom Trim -->
+                        <path d="M -28,7 L 36,4 L 34,10 L -26,13 Z" fill="#fde047"/>
+                        <!-- Cute Face on Front of Cart -->
+                        <circle cx="16" cy="-2" r="2" fill="#831843"/>
+                        <circle cx="28" cy="-2" r="2" fill="#831843"/>
+                        <path d="M 20 1 Q 22 5 24 1" fill="none" stroke="#831843" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- Wheels -->
+                        <circle cx="-18" cy="13" r="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                        <circle cx="-18" cy="13" r="2" fill="#cbd5e1"/>
+                        <circle cx="18" cy="12" r="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                        <circle cx="18" cy="12" r="2" fill="#cbd5e1"/>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Right Column: Interactive Question Card (From Image 1) -->
+        <section class="lg:col-span-6 flex flex-col justify-between gap-4">
+
+            <!-- Question Card -->
+            <div id="questionCard" class="bg-white rounded-3xl p-5 sm:p-7 coaster-shadow border-4 border-pink-300 flex-grow flex flex-col justify-between relative overflow-hidden">
+
+                <!-- Top Stage Pill & Visual Clue -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="questionBadge" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold px-4 py-1.5 rounded-full text-sm sm:text-base shadow-sm">
+                            Question #1
+                        </span>
+                        <span id="categoryHint" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                            Choose the correct option
+                        </span>
+                    </div>
+
+                    <!-- Illustrated Scene Box (Matches the 10 cartoons in Image 1) -->
+                    <div class="bg-gradient-to-b from-sky-50 to-amber-50/70 border-2 border-dashed border-sky-200 rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row items-center gap-4">
+                        <div id="sceneIllustration" class="w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-2xl shadow-inner border-2 border-amber-200 flex items-center justify-center text-5xl sm:text-6xl shrink-0">
+                            🍌
+                        </div>
+                        <div class="text-center sm:text-left">
+                            <p id="sceneContext" class="text-xs font-bold text-pink-600 uppercase tracking-wide mb-1">
+                                Situation Clue
+                            </p>
+                            <p id="sentenceText" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-800 leading-snug">
+                                Stop running! You <span class="inline-block min-w-[110px] border-b-4 border-pink-500 text-pink-600 text-center px-2" id="blankSlot">_____</span> fall.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Big Interactive Buttons: a) will / b) be going to -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 my-2">
+                    <button id="optionA" onclick="handleAnswer('will')"
+                        class="btn-bounce group bg-gradient-to-b from-blue-50 to-blue-100 hover:from-blue-500 hover:to-blue-600 border-4 border-blue-400 rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3 shadow-md">
+                        <span class="w-10 h-10 rounded-xl bg-blue-600 text-white group-hover:bg-white group-hover:text-blue-600 font-extrabold text-lg flex items-center justify-center shrink-0 transition-colors">
+                            a
+                        </span>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-extrabold text-blue-900 group-hover:text-white transition-colors">
+                                will
+                            </div>
+                            <div class="text-xs font-semibold text-blue-600 group-hover:text-blue-100 transition-colors">
+                                Instant decision / promise / prediction
+                            </div>
+                        </div>
+                    </button>
+
+                    <button id="optionB" onclick="handleAnswer('be going to')"
+                        class="btn-bounce group bg-gradient-to-b from-pink-50 to-pink-100 hover:from-pink-500 hover:to-pink-600 border-4 border-pink-400 rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3 shadow-md">
+                        <span class="w-10 h-10 rounded-xl bg-pink-600 text-white group-hover:bg-white group-hover:text-pink-600 font-extrabold text-lg flex items-center justify-center shrink-0 transition-colors">
+                            b
+                        </span>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-extrabold text-pink-900 group-hover:text-white transition-colors">
+                                be going to
+                            </div>
+                            <div class="text-xs font-semibold text-pink-600 group-hover:text-pink-100 transition-colors">
+                                Prior plan / intention / clear evidence
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Feedback Banner & Next Stage Button -->
+                <div id="feedbackBox" class="hidden mt-4 rounded-2xl p-4 border-2 transition-all">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span id="feedbackIcon" class="text-3xl">🎉</span>
+                            <div>
+                                <h3 id="feedbackTitle" class="font-extrabold text-base sm:text-lg">Awesome!</h3>
+                                <p id="feedbackExplanation" class="text-xs sm:text-sm font-semibold opacity-90"></p>
+                            </div>
+                        </div>
+                        <button id="nextBtn" onclick="nextStage()"
+                            class="btn-bounce w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 shrink-0">
+                            <span>Ride to Next Stage</span>
+                            <span>🎢➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Quick Grammar Tip Bar (Matching bottom of Image 1) -->
+            <div class="bg-white/95 rounded-3xl p-4 coaster-shadow border-2 border-amber-300 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 flex items-start gap-2.5">
+                    <span class="text-xl">⭐</span>
+                    <div>
+                        <span class="font-extrabold text-blue-700">Use WILL for:</span>
+                        <p class="text-slate-700 font-semibold mt-0.5">Decisions made at the moment, promises, offers, and general predictions.</p>
+                    </div>
+                </div>
+                <div class="bg-pink-50/90 border border-pink-200 rounded-2xl p-3 flex items-start gap-2.5">
+                    <span class="text-xl">🌟</span>
+                    <div>
+                        <span class="font-extrabold text-pink-600">Use BE GOING TO for:</span>
+                        <p class="text-slate-700 font-semibold mt-0.5">Plans, intentions, or when there is visual evidence something will happen.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Grammar Rules Modal -->
+    <div id="rulesModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-400 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>💡</span> Grade 7 Grammar Guide
+                </h2>
+                <button onclick="toggleRules(false)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <div class="space-y-4 text-sm sm:text-base">
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4">
+                    <h3 class="font-extrabold text-blue-700 text-lg mb-1">1. WILL + base verb</h3>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 font-semibold">
+                        <li><strong>Promises & Offers:</strong> "I <u>will</u> call you later."</li>
+                        <li><strong>Spontaneous decisions:</strong> "I'm hungry. I <u>will</u> make a sandwich."</li>
+                        <li><strong>Opinions/Predictions (no physical proof):</strong> "She <u>will</u> love her present!"</li>
+                    </ul>
+                </div>
+                <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl p-4">
+                    <h3 class="font-extrabold text-pink-600 text-lg mb-1">2. BE GOING TO + base verb</h3>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 font-semibold">
+                        <li><strong>Evidence right now:</strong> "Look at those dark clouds! It <u>is going to</u> rain."</li>
+                        <li><strong>Plans & Intentions:</strong> "We <u>are going to</u> go on vacation next month."</li>
+                    </ul>
+                </div>
+            </div>
+            <button onclick="toggleRules(false)" class="btn-bounce mt-6 w-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold py-3 rounded-2xl shadow-md">
+                Got it! Let's Ride 🎢
+            </button>
+        </div>
+    </div>
+
+    <!-- Victory Celebration Modal -->
+    <div id="victoryModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border-4 border-pink-400 shadow-2xl text-center">
+            <div class="text-6xl mb-3 animate-bounce">🏆🎢🎉</div>
+            <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-pink-600 mb-2">
+                Ride Complete!
+            </h2>
+            <p class="text-slate-600 font-bold mb-5">
+                You reached the Amusement Park Castle and mastered <span class="text-blue-600">Will</span> vs. <span class="text-pink-600">Be Going To</span>!
+            </p>
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6">
+                <div class="text-xs font-extrabold uppercase text-amber-700">Your Final Score</div>
+                <div id="finalScoreText" class="text-4xl font-extrabold text-amber-600 mt-1">100 / 100</div>
+                <div id="finalStarsText" class="text-2xl mt-1">⭐⭐⭐</div>
+            </div>
+            <button onclick="restartGame()" class="btn-bounce w-full bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-lg">
+                Play Again 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 10 Exact Questions from Image 1 adapted with rich clues & explanations for ESL Grade 7
+        const questions = [
+            {
+                id: 1,
+                before: "Stop running! You",
+                after: "fall.",
+                answer: "be going to",
+                displayForm: "are going to",
+                emoji: "🍌🏃‍♂️",
+                clue: "Visual Evidence: There is a banana peel right in front of him!",
+                explanation: "Correct! We use 'be going to' when there is clear present evidence (the banana peel) that something is about to happen."
+            },
+            {
+                id: 2,
+                before: "I",
+                after: "call you later.",
+                answer: "will",
+                displayForm: "will",
+                emoji: "📱💬",
+                clue: "Promise on the phone",
+                explanation: "Great job! We use 'will' for promises and spontaneous decisions made while speaking."
+            },
+            {
+                id: 3,
+                before: "I",
+                after: "go to my cousin's wedding next Saturday.",
+                answer: "be going to",
+                displayForm: "am going to",
+                emoji: "📅💒",
+                clue: "Calendar marked: Saturday is already planned!",
+                explanation: "Spot on! Attending a wedding marked on a calendar is a prior plan/intention, so we use 'be going to'."
+            },
+            {
+                id: 4,
+                before: "Look at those clouds! It",
+                after: "rain soon.",
+                answer: "be going to",
+                displayForm: "is going to",
+                emoji: "⛈️🌧️",
+                clue: "Visual Evidence: Dark heavy storm clouds in the sky!",
+                explanation: "Awesome! Because you can see the dark clouds right now, it is a prediction based on evidence ('is going to')."
+            },
+            {
+                id: 5,
+                before: "I",
+                after: "finish my homework after dinner.",
+                answer: "be going to",
+                displayForm: "am going to",
+                emoji: "✍️📚",
+                clue: "Personal Intention / Study Plan",
+                explanation: "Well done! This expresses a personal intention or plan for the evening ('am going to')."
+            },
+            {
+                id: 6,
+                before: "We",
+                after: "go on vacation next month.",
+                answer: "be going to",
+                displayForm: "are going to",
+                emoji: "🧳📷",
+                clue: "Suitcase & camera ready for a planned trip",
+                explanation: "Exactly! Going on vacation next month is an arranged plan/intention ('are going to')."
+            },
+            {
+                id: 7,
+                before: "I",
+                after: "study harder to get good grades.",
+                answer: "be going to",
+                displayForm: "am going to",
+                emoji: "🎯💯",
+                clue: "Goal & Intention for school",
+                explanation: "Correct! Setting a goal to improve grades is a clear intention ('am going to')."
+            },
+            {
+                id: 8,
+                before: "The bus",
+                after: "arrive in ten minutes.",
+                answer: "will",
+                displayForm: "will",
+                emoji: "⌚🚌",
+                clue: "Timetable / General future expectation",
+                explanation: "Nice work! We use 'will' to state a future fact or general prediction about a schedule."
+            },
+            {
+                id: 9,
+                before: "My brother",
+                after: "cook dinner tonight.",
+                answer: "be going to",
+                displayForm: "is going to",
+                emoji: "👨‍🍳🍳",
+                clue: "Chef hat on & ingredients ready!",
+                explanation: "Yes! He already has his chef hat and pan ready—that's a clear plan/intention ('is going to')."
+            },
+            {
+                id: 10,
+                before: "She",
+                after: "love her birthday present!",
+                answer: "will",
+                displayForm: "will",
+                emoji: "🎁💖",
+                clue: "Personal opinion / belief about the future",
+                explanation: "Fantastic! When we express a personal opinion or hope about how someone will feel, we use 'will'."
+            }
+        ];
+
+        // Game State
+        let currentStage = 0; // 0 to 9
+        let score = 0;
+        let answeredCurrent = false;
+        let firstTry = true;
+        let trackPath = null;
+        let totalTrackLength = 0;
+        let stageDistances = [];
+
+        // Sound effects using Tone.js (synthesized, zero external URLs)
+        function playSound(type) {
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+                const now = Tone.now();
+
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "8n", now);
+                } else if (type === 'move') {
+                    synth.triggerAttackRelease(["G4", "B4", "D5"], "32n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["F5", "A5", "C6"], "8n", now + 0.18);
+                    synth.triggerAttackRelease(["G5", "B5", "D6", "G6"], "4n", now + 0.36);
+                }
+            } catch (e) {
+                // Ignore audio errors if blocked before user gesture
+            }
+        }
+
+        // Initialize Track Nodes & Car Position
+        function initTrack() {
+            trackPath = document.getElementById('coasterTrack');
+            totalTrackLength = trackPath.getTotalLength();
+            const nodesLayer = document.getElementById('stageNodesLayer');
+            nodesLayer.innerHTML = '';
+            stageDistances = [];
+
+            // Distribute 10 stages evenly along the coaster track (from 2% to 96% of path length)
+            for (let i = 0; i < questions.length; i++) {
+                const ratio = 0.02 + (i / (questions.length - 1)) * 0.94;
+                const dist = totalTrackLength * ratio;
+                stageDistances.push(dist);
+
+                const pt = trackPath.getPointAtLength(dist);
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+                g.setAttribute("id", `node-${i}`);
+
+                // Pulse ring for active stage
+                const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                ring.setAttribute("r", "18");
+                ring.setAttribute("fill", "#ec4899");
+                ring.setAttribute("id", `ring-${i}`);
+                ring.classList.add("hidden");
+                g.appendChild(ring);
+
+                // Station Circle
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("r", "14");
+                circle.setAttribute("fill", "#ffffff");
+                circle.setAttribute("stroke", "#94a3b8");
+                circle.setAttribute("stroke-width", "3");
+                circle.setAttribute("id", `circle-${i}`);
+                g.appendChild(circle);
+
+                // Stage Number
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("y", "4.5");
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("font-size", "12");
+                text.setAttribute("font-weight", "bold");
+                text.setAttribute("font-family", "Fredoka, sans-serif");
+                text.setAttribute("fill", "#475569");
+                text.setAttribute("id", `label-${i}`);
+                text.textContent = i + 1;
+                g.appendChild(text);
+
+                nodesLayer.appendChild(g);
+            }
+
+            // Place car at Stage 1
+            placeCarAtDistance(stageDistances[0], false);
+            updateNodesVisuals();
+        }
+
+        // Position & orient the Roller Coaster Car along the SVG path
+        function placeCarAtDistance(dist, flipIfNeeded = true) {
+            const pt = trackPath.getPointAtLength(dist);
+            const delta = 2;
+            const ptBefore = trackPath.getPointAtLength(Math.max(0, dist - delta));
+            const ptAfter = trackPath.getPointAtLength(Math.min(totalTrackLength, dist + delta));
+
+            let angle = Math.atan2(ptAfter.y - ptBefore.y, ptAfter.x - ptBefore.x) * (180 / Math.PI);
+            // Keep kids upright even when track winds leftwards
+            let scaleX = 1;
+            if (angle > 90 || angle < -90) {
+                scaleX = -1;
+                angle = angle > 0 ? angle - 180 : angle + 180;
+            }
+            // Clamp steep tilt so kids stay cute and visible
+            angle = Math.max(-35, Math.min(35, angle));
+
+            const car = document.getElementById('coasterCar');
+            car.setAttribute("transform", `translate(${pt.x}, ${pt.y - 12}) rotate(${angle}) scale(${scaleX}, 1)`);
+        }
+
+        // Smooth animation of car moving from stage A to stage B
+        function animateCarToStage(targetStageIndex, onComplete) {
+            const startDist = stageDistances[targetStageIndex - 1];
+            const endDist = stageDistances[targetStageIndex];
+            const duration = 950; // ms
+            const startTime = performance.now();
+
+            playSound('move');
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                // Ease-in-out cubic
+                const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                const currentDist = startDist + (endDist - startDist) * ease;
+                placeCarAtDistance(currentDist);
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    if (onComplete) onComplete();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // Update station colors (completed = green, active = pink pulsing, upcoming = gray)
+        function updateNodesVisuals() {
+            for (let i = 0; i < questions.length; i++) {
+                const circle = document.getElementById(`circle-${i}`);
+                const label = document.getElementById(`label-${i}`);
+                const ring = document.getElementById(`ring-${i}`);
+
+                ring.classList.add("hidden");
+                ring.classList.remove("station-active-ring");
+
+                if (i < currentStage) {
+                    circle.setAttribute("fill", "#10b981");
+                    circle.setAttribute("stroke", "#047857");
+                    label.setAttribute("fill", "#ffffff");
+                    label.textContent = "✓";
+                } else if (i === currentStage) {
+                    circle.setAttribute("fill", "#ec4899");
+                    circle.setAttribute("stroke", "#9d174d");
+                    label.setAttribute("fill", "#ffffff");
+                    label.textContent = i + 1;
+                    ring.classList.remove("hidden");
+                    ring.classList.add("station-active-ring");
+                } else {
+                    circle.setAttribute("fill", "#ffffff");
+                    circle.setAttribute("stroke", "#94a3b8");
+                    label.setAttribute("fill", "#475569");
+                    label.textContent = i + 1;
+                }
+            }
+        }
+
+        // Render Current Question Card
+        function renderQuestion() {
+            const q = questions[currentStage];
+            answeredCurrent = false;
+            firstTry = true;
+
+            document.getElementById('stageCounter').textContent = `${currentStage + 1} / ${questions.length}`;
+            document.getElementById('questionBadge').textContent = `Stage #${q.id}`;
+            document.getElementById('sceneIllustration').textContent = q.emoji;
+            document.getElementById('sceneContext').textContent = q.clue;
+
+            document.getElementById('sentenceText').innerHTML = `
+                ${q.before}
+                <span id="blankSlot" class="inline-block min-w-[115px] border-b-4 border-pink-500 text-pink-600 text-center px-2">_____</span>
+                ${q.after}
+            `;
+
+            // Reset buttons
+            const btnA = document.getElementById('optionA');
+            const btnB = document.getElementById('optionB');
+            btnA.disabled = false;
+            btnB.disabled = false;
+            btnA.className = "btn-bounce group bg-gradient-to-b from-blue-50 to-blue-100 hover:from-blue-500 hover:to-blue-600 border-4 border-blue-400 rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3 shadow-md";
+            btnB.className = "btn-bounce group bg-gradient-to-b from-pink-50 to-pink-100 hover:from-pink-500 hover:to-pink-600 border-4 border-pink-400 rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3 shadow-md";
+
+            // Hide feedback
+            document.getElementById('feedbackBox').classList.add('hidden');
+            updateNodesVisuals();
+        }
+
+        // Handle Option Selection
+        function handleAnswer(selectedOption) {
+            if (answeredCurrent) return;
+
+            const q = questions[currentStage];
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+            const nextBtn = document.getElementById('nextBtn');
+            const blankSlot = document.getElementById('blankSlot');
+
+            if (selectedOption === q.answer) {
+                answeredCurrent = true;
+                playSound('correct');
+
+                if (firstTry) {
+                    score += 10;
+                    document.getElementById('scoreDisplay').textContent = score;
+                }
+
+                // Fill in the blank with correct conjugated verb
+                blankSlot.textContent = q.displayForm;
+                blankSlot.classList.remove('border-pink-500', 'text-pink-600');
+                blankSlot.classList.add('border-emerald-500', 'text-emerald-600');
+
+                // Highlight winning button & disable both
+                document.getElementById('optionA').disabled = true;
+                document.getElementById('optionB').disabled = true;
+                const chosenBtn = selectedOption === 'will' ? document.getElementById('optionA') : document.getElementById('optionB');
+                chosenBtn.classList.add('ring-4', 'ring-emerald-400', 'border-emerald-500');
+
+                // Show positive feedback
+                feedbackBox.className = "mt-4 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-400 text-emerald-950 block";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = firstTry ? "Spot On! (+10 Stars)" : "Correct! Ready to move!";
+                feedbackExplanation.textContent = q.explanation;
+
+                if (currentStage === questions.length - 1) {
+                    nextBtn.innerHTML = `<span>Finish Ride!</span> <span>🏆</span>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Ride to Stage ${currentStage + 2}</span> <span>🎢➡️</span>`;
+                }
+            } else {
+                firstTry = false;
+                playSound('wrong');
+
+                const wrongBtn = selectedOption === 'will' ? document.getElementById('optionA') : document.getElementById('optionB');
+                wrongBtn.classList.add('opacity-50', 'border-red-400');
+                wrongBtn.disabled = true;
+
+                feedbackBox.className = "mt-4 rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-950 block";
+                feedbackIcon.textContent = "🤔";
+                feedbackTitle.textContent = "Not quite! Try the other track!";
+                feedbackExplanation.textContent = selectedOption === 'will'
+                    ? "Hint: Look closely! Is there a plan, intention, or clear visual evidence?"
+                    : "Hint: Is this a promise, general prediction, or something without physical evidence right now?";
+                nextBtn.classList.add('hidden');
+                // Ensure nextBtn shows when right answer is clicked later
+                setTimeout(() => {
+                    if (answeredCurrent) nextBtn.classList.remove('hidden');
+                }, 50);
+                return;
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Move to Next Stage along the Roller Coaster
+        function nextStage() {
+            if (currentStage < questions.length - 1) {
+                currentStage++;
+                document.getElementById('feedbackBox').classList.add('hidden');
+                animateCarToStage(currentStage, () => {
+                    renderQuestion();
+                });
+            } else {
+                // Reached Stage 10 -> Show Victory Modal
+                playSound('win');
+                const circle = document.getElementById(`circle-${currentStage}`);
+                const label = document.getElementById(`label-${currentStage}`);
+                circle.setAttribute("fill", "#10b981");
+                label.textContent = "✓";
+
+                document.getElementById('finalScoreText').textContent = `${score} / 100`;
+                document.getElementById('finalStarsText').textContent =
+                    score >= 90 ? "⭐⭐⭐ Grammar Master!" :
+                    score >= 70 ? "⭐⭐ Great Rider!" : "⭐ Good Practice!";
+
+                const modal = document.getElementById('victoryModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function toggleRules(show) {
+            const modal = document.getElementById('rulesModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function restartGame() {
+            currentStage = 0;
+            score = 0;
+            document.getElementById('scoreDisplay').textContent = "0";
+            const modal = document.getElementById('victoryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            placeCarAtDistance(stageDistances[0]);
+            renderQuestion();
+        }
+
+        document.getElementById('rulesBtn').addEventListener('click', () => toggleRules(true));
+
+        window.onload = function () {
+            initTrack();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
